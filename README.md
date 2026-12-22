@@ -24,7 +24,7 @@ ships, mDNS and UPnP are the available transports.
 
 ## Prerequisites
 
-- Python 3.10+
+- Python 3.11+
 - A HiveMind hub (`hivemind-core`) reachable on the LAN for `scan` to find
   anything.
 - For mDNS: the optional `zeroconf` package (`pip install zeroconf`). Without it,
