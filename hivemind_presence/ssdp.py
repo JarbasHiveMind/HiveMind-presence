@@ -225,7 +225,7 @@ class SSDPServer(threading.Thread):
             # LOG.debug('do_byebye content', resp)
             if self.sock:
                 try:
-                    self.sock.sendto('\r\n'.join(resp), (SSDP_ADDR, SSDP_PORT))
+                    self.sock.sendto('\r\n'.join(resp).encode(), (SSDP_ADDR, SSDP_PORT))
                 except (AttributeError, socket.error) as msg:
                     LOG.error("failure sending out byebye notification: %r" %
                               msg)

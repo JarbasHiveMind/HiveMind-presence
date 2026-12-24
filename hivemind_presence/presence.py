@@ -1,4 +1,5 @@
 from hivemind_presence.upnp_server import UPNPAnnounce
+from hivemind_presence.utils import LOG
 
 
 class LocalPresence:
@@ -30,9 +31,11 @@ class LocalPresence:
             from hivemind_presence.zero import ZeroConfAnnounce
             self.zero = ZeroConfAnnounce(port=port, ssl=ssl, name=name,
                                          service_type=service_type)
-        except ImportError:
+        except ImportError as e:
             # optional dependency, LGPL licensed
             # needs to be installed by user explicitly
+            LOG.warning(f"No mDNS announcement, zeroconf is not available: {e}. "
+                        "Install it with 'pip install zeroconf'")
             self.zero = None
 
     def start(self):
