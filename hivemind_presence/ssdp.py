@@ -34,6 +34,7 @@ class SSDPServer(threading.Thread):
         super().__init__(*args, **kwargs)
         self.sock = None
         self.running = False
+        self._stop_requested = threading.Event()
 
     def run(self):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -48,26 +49,34 @@ class SSDPServer(threading.Thread):
                 else:
                     raise
 
-        addr = socket.inet_aton(SSDP_ADDR)
-        interface = socket.inet_aton('0.0.0.0')
-        cmd = socket.IP_ADD_MEMBERSHIP
-        self.sock.setsockopt(socket.IPPROTO_IP, cmd, addr + interface)
-        self.sock.bind(('0.0.0.0', SSDP_PORT))
-        self.sock.settimeout(1)
-        self.running = True
-        while self.running:
-            try:
-                data, addr = self.sock.recvfrom(1024)
-                self.datagram_received(data, addr)
-            except socket.timeout:
-                continue
-        self.shutdown()
-        self.running = False
+        try:
+            addr = socket.inet_aton(SSDP_ADDR)
+            interface = socket.inet_aton('0.0.0.0')
+            cmd = socket.IP_ADD_MEMBERSHIP
+            self.sock.setsockopt(socket.IPPROTO_IP, cmd, addr + interface)
+            self.sock.bind(('0.0.0.0', SSDP_PORT))
+            # recvfrom returns at least once a second to see a stop request
+            self.sock.settimeout(1)
+            self.running = True
+            while not self._stop_requested.is_set():
+                try:
+                    data, addr = self.sock.recvfrom(1024)
+                    self.datagram_received(data, addr)
+                except socket.timeout:
+                    continue
+            for st in self.known:
+                if self.known[st]['MANIFESTATION'] == 'local':
+                    self.do_byebye(st)
+        finally:
+            self.running = False
+            self.sock.close()
+            self.sock = None
 
     def shutdown(self):
-        for st in self.known:
-            if self.known[st]['MANIFESTATION'] == 'local':
-                self.do_byebye(st)
+        """Stop the thread, which sends the byebye and closes its socket."""
+        self._stop_requested.set()
+        if self.is_alive():
+            self.join()
 
     def datagram_received(self, data, host_port):
         """Handle a received multicast datagram."""

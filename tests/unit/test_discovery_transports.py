@@ -58,7 +58,7 @@ def test_byebye_sends_a_datagram(monkeypatch):
         server.register("local", "uuid:x", "upnp:x", "http://127.0.0.1/d.xml")
         server.sock = sender
 
-        server.shutdown()
+        server.do_byebye("uuid:x")
 
         assert b"NTS: ssdp:byebye" in receiver.recv(1024)
 
