@@ -153,7 +153,10 @@ class UPNPHTTPServer(threading.Thread):
         self.server.serve_forever()
 
     def shutdown(self):
-        self.server.shutdown()
+        # HTTPServer.shutdown() never returns if serve_forever() did not run
+        if self.is_alive():
+            self.server.shutdown()
+        self.server.server_close()
 
 
 class UPNPScanner(threading.Thread):

@@ -25,15 +25,17 @@ class LocalDiscovery:
             from hivemind_presence.zero import ZeroScanner
             self.zero = ZeroScanner(identifier=self.service_type)
             self.zero.on_new_node = self.on_new_zeroconf_node
-        except ImportError:
+        except ImportError as e:
             # optional dependency, LGPL licensed
             # needs to be installed by user explicitly
+            LOG.warning(f"No mDNS scan, zeroconf is not available: {e}. "
+                        "Install it with 'pip install zeroconf'")
             self.zero = None
 
     def on_new_zeroconf_node(self, node):
         d = AbstractDevice(host=node["host"], port=node["port"],
                        device_type=self.service_type,
-                       name=node["name"])
+                       name=node["name"], ssl=node["ssl"])
         node = HiveMindNode(d)
         LOG.info("ZeroConf Node Found: " + str(node.address))
         self._nodes[node.address] = node
@@ -45,7 +47,7 @@ class LocalDiscovery:
         self.on_new_node(node)
 
     def on_new_node(self, node):
-        LOG.debug("Node Data: " + str(node.data))
+        LOG.debug("Node Data: " + str(node.device.data))
 
     @property
     def nodes(self):
