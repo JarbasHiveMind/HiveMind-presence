@@ -9,7 +9,7 @@ import upnpclient
 from hivemind_presence.devices import HiveMindNode, AbstractDevice
 from hivemind_presence.ssdp import SSDPServer
 from hivemind_presence.utils import LOG, xml2dict
-from hivemind_presence.utils import get_ip
+from hivemind_presence.utils import as_bool, get_ip
 
 
 class UPNPHTTPServerHandler(BaseHTTPRequestHandler):
@@ -125,7 +125,7 @@ class UPNPHTTPServer(threading.Thread):
         self.server.port = port
         self.server.name = friendly_name
         self.server.service_type = service_type
-        self.server.ssl = ssl
+        self.server.ssl = as_bool(ssl)
 
         self.server.scpd_xml_path = 'scpd.xml'
         self.server.device_xml_path = "device.xml"

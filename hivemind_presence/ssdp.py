@@ -28,12 +28,11 @@ class SSDPServer(threading.Thread):
     """A class implementing a SSDP server.  The notify_received and
     searchReceived methods are called when the appropriate type of
     datagram is received by the server."""
-    known = {}
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.sock = None
         self.running = False
+        self.known = {}
         self._stop_requested = threading.Event()
 
     def run(self):
