@@ -4,7 +4,7 @@ import time
 from zeroconf import ServiceBrowser, ServiceStateChange
 from zeroconf import Zeroconf, ServiceInfo
 
-from hivemind_presence.utils import get_ip
+from hivemind_presence.utils import as_bool, get_ip
 
 
 class ZeroConfAnnounce:
@@ -18,7 +18,7 @@ class ZeroConfAnnounce:
         self.port = port
         self.service_type = service_type
         self.host = host or get_ip()
-        self.ssl = ssl
+        self.ssl = as_bool(ssl)
 
         self.zero = None
         self.info = ServiceInfo(
@@ -78,7 +78,8 @@ class ZeroScanner:
                         host = info._properties[b"host"].decode("utf-8")
                         port = info._properties[b"port"].decode("utf-8")
                         name = info._properties[b"name"].decode("utf-8")
-                        ssl = info._properties[b"ssl"].decode("utf-8")
+                        # a record with no ssl entry is a node without TLS
+                        ssl = (info._properties.get(b"ssl") or b"False").decode("utf-8")
                         node = {"host": host, "port": port, "name": name, "ssl": ssl}
                         if state_change is ServiceStateChange.Added:
                             self.on_new_node(node)
