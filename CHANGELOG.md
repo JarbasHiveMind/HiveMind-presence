@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.8a1](https://github.com/JarbasHiveMind/HiveMind-presence/tree/0.0.8a1) (2026-12-24)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-presence/compare/0.0.7a2...0.0.8a1)
+
+**Merged pull requests:**
+
+- fix: keep ssl from mDNS, send the SSDP byebye, log a missing zeroconf [\#34](https://github.com/JarbasHiveMind/HiveMind-presence/pull/34) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.7a2](https://github.com/JarbasHiveMind/HiveMind-presence/tree/0.0.7a2) (2026-12-22)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-presence/compare/0.0.7a1...0.0.7a2)
