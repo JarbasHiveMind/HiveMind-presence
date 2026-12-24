@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.9a1](https://github.com/JarbasHiveMind/HiveMind-presence/tree/0.0.9a1) (2026-12-24)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-presence/compare/0.0.8a1...0.0.9a1)
+
+**Merged pull requests:**
+
+- fix: announce ssl as a bool and keep the services of each SSDP server apart [\#35](https://github.com/JarbasHiveMind/HiveMind-presence/pull/35) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.8a1](https://github.com/JarbasHiveMind/HiveMind-presence/tree/0.0.8a1) (2026-12-24)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-presence/compare/0.0.7a2...0.0.8a1)
