@@ -30,10 +30,12 @@ mDNS is off and the log shows a warning.
 
 ## Quickstart
 
-If you run `hivemind-core`, install its `presence` extra on the server:
+If you run `hivemind-core` 4.8.0a1 or later, or can upgrade to it, install its
+`presence` extra on the server. The stable release 4.0.0 does not have this
+extra.
 
 ```bash
-uv pip install --prerelease=allow "hivemind-core[presence]" zeroconf
+uv pip install --prerelease=allow "hivemind-core[presence]>=4.8.0a1" zeroconf
 ```
 
 Restart hivemind-core. It announces itself when it starts to listen. See

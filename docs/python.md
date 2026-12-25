@@ -73,7 +73,7 @@ and the library is not installed, the object logs a warning.
 | --- | --- |
 | `start()` | starts the scanners |
 | `stop()` | stops the scanners |
-| `scan(timeout=25)` | starts the scanners if needed, then yields each address one time for `timeout` seconds. It does not stop the scanners |
+| `scan(timeout=25)` | starts the scanners if needed, then yields one `HiveMindNode` for each address, for `timeout` seconds. It does not stop the scanners |
 | `nodes` | a dictionary from `host:port` to `HiveMindNode` |
 | `on_new_node` | a function that you set. A scanner thread calls it with a `HiveMindNode` |
 

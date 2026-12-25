@@ -15,7 +15,7 @@ This page shows how to make a HiveMind server visible to a scan.
 installed. The stable release 4.0.0 does not.
 
 ```bash
-uv pip install --prerelease=allow "hivemind-core[presence]" zeroconf
+uv pip install --prerelease=allow "hivemind-core[presence]>=4.8.0a1" zeroconf
 hivemind-core listen
 ```
 

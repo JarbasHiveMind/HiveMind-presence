@@ -26,7 +26,7 @@ does not implement the HiveMind protocol.
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python --prerelease=allow -e ".[test]"
-.venv/bin/pytest tests/ -v                          # build-tests.yml, coverage.yml
+.venv/bin/pytest tests/ -v                          # build-tests.yml
 uvx ruff@0.15.22 check . --exclude _gh_automations  # lint.yml
 python3 docs/check_examples.py                      # pages against the source
 ```
@@ -35,8 +35,10 @@ python3 docs/check_examples.py                      # pages against the source
 run needs the `test` extra. Call `pytest`, not `python -m pytest`, which puts the
 working tree on the import path.
 
-The other workflows in `.github/workflows/` check licenses, dependencies and
-repository files.
+`coverage.yml` runs the same tests with a coverage report. `license_check.yml`,
+`pip_audit.yml` and `repo-health.yml` check licenses, dependencies and repository
+files. `release-preview.yml` shows the predicted next version on the pull
+request.
 
 ## Rules that the tests enforce
 
@@ -50,8 +52,11 @@ repository files.
 - `HiveMindNode.connect()` uses the identity of the `hivemind-presence`
   application when the caller gives none.
 
-`docs/check_examples.py` also fails when `zeroconf` is a required dependency, or
-when a table in the pages differs from the source.
+`docs/check_examples.py` also fails when `zeroconf` is a required dependency. In
+a table with a `<!-- table: ... -->` marker, it compares the names, the defaults,
+the option types and the UPnP values with the source. It does not compare the
+effect text, the mDNS values or the property values. In a table with no marker,
+it compares only the default of `scan()`.
 
 ## Release files
 

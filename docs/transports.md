@@ -20,9 +20,9 @@ traffic. It is `127.0.0.1` when the machine finds none.
 
 ## mDNS
 
-The announcer registers one service of type `_http._tcp.local.`. The instance name
-is ` - <name>._http._tcp.local.`, so give each announcer its own name. The record
-has these properties:
+The announcer registers one service of type `_http._tcp.local.`. mDNS uses UDP
+port 5353. The instance name is ` - <name>._http._tcp.local.`, so give each
+announcer its own name. The record has these properties:
 
 <!-- table: mdns -->
 | Property | Value |
