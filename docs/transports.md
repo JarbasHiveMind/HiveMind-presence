@@ -15,8 +15,11 @@ clients.
 | mDNS | on | on | the `zeroconf` library |
 | UPnP and SSDP | off | off in `LocalPresence`, on in `LocalDiscovery` | the `upnpclient` library, which the package installs |
 
-The announced host is the local address that the machine uses for outgoing
-traffic. It is `127.0.0.1` when the machine finds none.
+The announced host is the local address that the machine uses to reach
+`10.255.255.255`. This is usually the address of the interface of the default
+route. A more specific route to `10.255.255.255`, for example a VPN route for
+`10.0.0.0/8`, can change it. The host is `127.0.0.1` when the socket call to that
+address fails, for example when the machine has no route to it.
 
 ## mDNS
 
