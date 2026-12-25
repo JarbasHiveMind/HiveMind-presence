@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.9a2](https://github.com/JarbasHiveMind/HiveMind-presence/tree/0.0.9a2) (2026-12-25)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-presence/compare/0.0.9a1...0.0.9a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#38](https://github.com/JarbasHiveMind/HiveMind-presence/pull/38) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.9a1](https://github.com/JarbasHiveMind/HiveMind-presence/tree/0.0.9a1) (2026-12-24)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-presence/compare/0.0.8a1...0.0.9a1)
