@@ -10,6 +10,13 @@ LOG = logging.getLogger("HiveMind-presence")
 LOG.setLevel("DEBUG")
 
 
+def as_bool(value) -> bool:
+    """An ``ssl`` setting as a bool; the string "false" is False."""
+    if isinstance(value, str):
+        return value.lower() != "false"
+    return bool(value)
+
+
 def get_ip():
     # taken from https://stackoverflow.com/a/28950776/13703283
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
