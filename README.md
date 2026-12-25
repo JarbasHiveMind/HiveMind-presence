@@ -1,134 +1,100 @@
 # HiveMind-presence
+<!-- agent-hint
+covers: what the package does, the install line, the two commands and one Python example
+source: pyproject.toml, hivemind_presence/scripts.py, hivemind_presence/discovery.py, hivemind_presence/presence.py
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-Local-network presence and discovery for [HiveMind](https://github.com/JarbasHiveMind/HiveMind-core)
-nodes. A node **announces** itself on the LAN so satellites can find the hub
-without being told its IP address, and a satellite **scans** the LAN to discover
-reachable hubs.
+HiveMind-presence finds [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core)
+on the local network. The server announces its address. A scan on another device
+shows that address.
 
-It sits next to [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core)
-(the hub) and the client libraries. The hub advertises its WebSocket address with
-`hivemind-presence announce`. A client uses `hivemind-presence scan` (or the
-`LocalDiscovery` API) to locate it and open a connection.
-
-## Discovery transports
-
-- **mDNS / Zeroconf**: multicast DNS service discovery. The optional
-  `zeroconf` dependency is LGPL and imported lazily. Install it to enable mDNS.
-- **UPnP / SSDP**: an SSDP server advertises a UPnP device descriptor. The
-  scanner discovers it over SSDP.
-
-The roadmap moves the default transport to **HiveBeacon**, a zero-dependency UDP
-broadcast beacon absorbed from the archived `HiveBeacon` project, and keeps mDNS
-as an optional transport. UPnP is being retired. Until the beacon transport
-ships, mDNS and UPnP are the available transports.
-
-## Prerequisites
-
-- Python 3.11+
-- A HiveMind hub (`hivemind-core`) reachable on the LAN for `scan` to find
-  anything.
-- For mDNS: the optional `zeroconf` package (`pip install zeroconf`). Without it,
-  announce/scan silently fall back to UPnP only.
+The package gives the `hivemind-presence` command and a Python library. It uses
+mDNS (Zeroconf) and UPnP (SSDP). Discovery does not give credentials. A client
+needs an access key and a password to connect.
 
 ## Install
 
 ```bash
-pip install hivemind-presence
+uv pip install --prerelease=allow hivemind-presence zeroconf
 ```
 
-From source:
+The only stable release on PyPI, 0.0.1, does not have the `hivemind-presence`
+command. For this reason, the line uses `--prerelease=allow`.
 
-```bash
-git clone https://github.com/JarbasHiveMind/HiveMind-presence
-cd HiveMind-presence
-pip install -e .
-```
-
-To include mDNS support:
-
-```bash
-pip install hivemind-presence zeroconf
-```
+mDNS needs the `zeroconf` library on the server and on the device that scans.
+`zeroconf` has the LGPL license, so this package does not install it. Without it,
+mDNS is off and the log shows a warning.
 
 ## Quickstart
 
-On the **hub** (advertise the node):
+If you run `hivemind-core`, install its `presence` extra on the server:
+
+```bash
+uv pip install --prerelease=allow "hivemind-core[presence]" zeroconf
+```
+
+Restart hivemind-core. It announces itself when it starts to listen. See
+[Announce a server](docs/server.md).
+
+For a server that does not announce itself, run this command on the server
+machine:
 
 ```bash
 hivemind-presence announce --port 5678 --name living_room
 ```
 
-On a **satellite** (discover hubs on the LAN):
+Then scan on another device:
 
 ```bash
 hivemind-presence scan
 ```
 
-```
-            HiveMind Nodes
-┏━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━┓
-┃ Friendly Name ┃ Host         ┃ Port ┃
-┡━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━┩
-│   living_room │ 192.168.1.9  │ 5678 │
-│       kitchen │ 192.168.1.13 │ 5678 │
-└───────────────┴──────────────┴──────┘
-```
+The scan shows a table with the columns Friendly Name, Host and Port. It adds a
+row each time it gets a report of a node. It runs until you press Ctrl+C.
 
-Both `announce` and `scan` use mDNS by default (`--zeroconf true --upnp false`).
-Pass `--upnp true` to add the UPnP/SSDP transport.
+Discovery data is not authenticated. Any device on the network can announce a
+name and an address.
 
-## Programmatic use
+## Python
 
-Announce from a hub process:
+This program scans with mDNS for 10 seconds:
 
 ```python
-from hivemind_presence import LocalPresence
+import time
 
-presence = LocalPresence(port=5678, name="living_room")
-presence.start()
-# ... run your hub ...
-presence.stop()
-```
-
-Discover and connect from a client:
-
-```python
 from hivemind_presence import LocalDiscovery
 
-disc = LocalDiscovery()
-for node in disc.scan(timeout=25):
-    bus = node.connect(key="my-access-key", crypto_key="my-crypto-key")
-    break
+discovery = LocalDiscovery(upnp=False)
+discovery.start()
+time.sleep(10)
+discovery.stop()
+for node in discovery.nodes.values():
+    print(node.friendly_name, node.address, node.ssl)
 ```
 
-`HiveMindNode.connect()` returns a running `HiveMessageBusClient` connected to the
-discovered hub.
-
-## Configuration
-
-`announce` and `scan` options:
-
-| Option | Default | Description |
-| --- | --- | --- |
-| `--port` | `5678` | HiveMind WebSocket port to advertise (announce only). |
-| `--name` | `HiveMind-Node` | Friendly device name (announce only). |
-| `--service-type` | `HiveMind-websocket` | Service identifier matched between announce and scan. |
-| `--zeroconf` | `true` | Use the mDNS/Zeroconf transport. |
-| `--upnp` | `false` | Use the UPnP/SSDP transport. |
-| `--ssl` | `false` | Advertise SSL support (announce only). |
-
-At least one transport must be enabled for `scan`. `LocalDiscovery` raises an
-error if both are disabled.
+It prints one line for each node: the name, `host:port`, and the TLS flag. To
+connect, see [Connect to a node](docs/python.md#connect-to-a-node).
 
 ## Documentation
 
-See [`docs/`](docs/index.md):
+| Page | What you get there |
+| --- | --- |
+| [Announce a server](docs/server.md) | how hivemind-core announces itself, and its settings |
+| [Command line](docs/command-line.md) | each option of `announce` and `scan` |
+| [Python API](docs/python.md) | announce, scan and connect from your program |
+| [Transports](docs/transports.md) | the mDNS and UPnP records, ports and limits |
+| [Discovery in the HiveMind community docs](https://jarbashivemind.github.io/HiveMind-community-docs/concepts/discovery/) | discovery in a HiveMind network, with the other ways to pair a device |
 
-- [How it works](docs/how-it-works.md): the announce/scan flow and the transports.
-- [Configuration reference](docs/configuration.md): every CLI option and API
-  argument.
-- [Examples](docs/examples.md): discover-then-connect, hub announce loop.
+## Credits
+
+The SSDP server in `hivemind_presence/ssdp.py` keeps the copyright notices of Tim
+Potter, John-Mark Gurney, Fluendo, Frank Scholz and Erwan Martin. Its header
+declares the MIT license.
 
 ## License
 
-MIT
+`pyproject.toml` declares the MIT license. The [LICENSE](LICENSE) file holds the
+text of the Apache License 2.0.

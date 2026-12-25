@@ -1,26 +1,28 @@
-# HiveMind-presence
+# HiveMind-presence documentation
+<!-- agent-hint
+covers: the discovery flow and the list of pages
+source: hivemind_presence/presence.py, hivemind_presence/discovery.py, hivemind_presence/devices.py
+generated: no
+verify: python3 docs/check_examples.py
+see: ../README.md
+-->
 
-Local-network presence and discovery for HiveMind nodes. A hub announces itself
-so satellites can find it without a hardcoded address. A satellite scans the LAN
-to discover reachable hubs and open a connection.
+HiveMind-presence finds a HiveMind server on the local network, so that you do not
+type its address. For the install and a first scan, see the
+[README](../README.md).
 
-- [How it works](how-it-works.md)
-- [Configuration reference](configuration.md)
-- [Examples](examples.md)
+```mermaid
+sequenceDiagram
+    participant S as Server machine
+    participant C as Other device
+    S->>C: announce: name, host, port, TLS flag
+    Note over C: scan gives a HiveMindNode
+    C->>S: WebSocket connection with access key and password
+```
 
-## Where it sits
-
-HiveMind-presence is the discovery layer of the
-[HiveMind](https://github.com/JarbasHiveMind/HiveMind-core) mesh. It does not move
-protocol traffic itself. It advertises and locates the WebSocket address of a
-[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) hub. Once a node
-is discovered, the matching client (Python `hivemind-bus-client`, browser, ESP32)
-opens the encrypted HiveMind connection.
-
-## Transports
-
-| Transport | Status | Notes |
-| --- | --- | --- |
-| mDNS / Zeroconf | available, default | Optional `zeroconf` dependency (LGPL). |
-| UPnP / SSDP | available, opt-in | Enable with `--upnp true`. |
-| HiveBeacon (UDP broadcast) | planned default | Zero-dependency broadcast beacon. Becomes the default. mDNS stays optional. |
+| Page | What you get there |
+| --- | --- |
+| [Announce a server](server.md) | how hivemind-core announces itself, and its settings |
+| [Command line](command-line.md) | each option of `announce` and `scan` |
+| [Python API](python.md) | announce, scan and connect from your program |
+| [Transports](transports.md) | the mDNS and UPnP records, ports and limits |
